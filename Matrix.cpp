@@ -6,13 +6,11 @@
 
 using namespace std;
 
-// دالة تطبع ERROR وتنهي البرنامج فوراً
 void error() {
     cout << "ERROR";
     exit(0);
 }
 
-// دالة لحذف المسافات الزائدة من البداية والنهاية
 string trim(string s) {
     int start = 0;
     while (start < s.size() && (s[start] == ' ' || s[start] == '\t' || s[start] == '\r' || s[start] == '\n')) {
@@ -26,11 +24,9 @@ string trim(string s) {
     return s.substr(start, end - start + 1);
 }
 
-// دالة تحول نص العنصر الواحد (حقيقي أو مركب مثل 3+2i أو -5i أو 4) إلى complex<float>
 complex<float> parseElement(string t) {
     if (t.empty()) error();
 
-    // لو مفيش حرف i يبقى رقم حقيقي عادي
     if (t.find('i') == string::npos && t.find('I') == string::npos) {
         size_t pos = 0;
         float val;
@@ -43,15 +39,12 @@ complex<float> parseElement(string t) {
         return complex<float>(val, 0.0f);
     }
 
-    // لو فيه حرف i (عدد مركب)
-    // نتأكد أن i هو آخر حرف
     if (t.back() != 'i' && t.back() != 'I') error();
-    t.pop_back(); // نشيل حرف i
+    t.pop_back();  
 
     if (t == "" || t == "+") return complex<float>(0.0f, 1.0f);
     if (t == "-") return complex<float>(0.0f, -1.0f);
 
-    // نبحث عن آخر '+' أو '-' (غير اللي في أول النص وغير اللي بعد e/E)
     int splitPos = -1;
     for (int i = 1; i < t.size(); i++) {
         if ((t[i] == '+' || t[i] == '-') && t[i - 1] != 'e' && t[i - 1] != 'E') {
@@ -59,7 +52,6 @@ complex<float> parseElement(string t) {
         }
     }
 
-    // لو مفيش جزء حقيقي (مثلاً 3i أو -2.5i)
     if (splitPos == -1) {
         size_t pos = 0;
         float imag;
@@ -72,7 +64,6 @@ complex<float> parseElement(string t) {
         return complex<float>(0.0f, imag);
     }
 
-    // لو فيه جزء حقيقي وتخيلي (مثلاً 3+2i أو -1.5-4i)
     string realStr = t.substr(0, splitPos);
     string imagStr = t.substr(splitPos);
 
@@ -94,11 +85,9 @@ complex<float> parseElement(string t) {
     return complex<float>(real, imag);
 }
 
-// دالة لتنسيق الرقم عند الطباعة عشان نتجنب -0
 string formatFloat(float x) {
     if (fabs(x) < 1e-6f) x = 0.0f;
     string s = to_string(x);
-    // حذف الأصفار الزيادة على اليمين
     while (s.find('.') != string::npos && (s.back() == '0' || s.back() == '.')) {
         bool isDot = (s.back() == '.');
         s.pop_back();
@@ -126,13 +115,11 @@ public:
     int cols;
     complex<float> a[100][100];
 
-    // Constructor فاضي
     Matrix() {
         rows = 0;
         cols = 0;
     }
 
-    // Constructor يقرأ من نص بالفورمات [1 2;3 4]
     Matrix(string s) {
         s = trim(s);
         if (s.size() < 2 || s.front() != '[' || s.back() != ']') {
@@ -153,9 +140,9 @@ public:
                     token = "";
                 }
                 if (ch == ';' || ch == ']') {
-                    if (c == 0) error(); // صف فاضي
+                    if (c == 0) error(); 
                     if (expectedCols == -1) expectedCols = c;
-                    else if (c != expectedCols) error(); // صفوف بأحجام مختلفة
+                    else if (c != expectedCols) error();    
                     r++;
                     if (ch == ';') c = 0;
                 }
@@ -169,7 +156,6 @@ public:
         cols = expectedCols;
     }
 
-    // طباعة المصفوفة بنفس الفورمات بدون مسافات زيادة
     void print() {
         cout << "[";
         for (int i = 0; i < rows; i++) {
@@ -182,7 +168,6 @@ public:
         cout << "]";
     }
 
-    // 1. الجمع (+)
     Matrix sum(const Matrix& m) {
         if (rows != m.rows || cols != m.cols) error();
         Matrix res;
@@ -196,7 +181,6 @@ public:
         return res;
     }
 
-    // 2. الطرح (-)
     Matrix minus(const Matrix& m) {
         if (rows != m.rows || cols != m.cols) error();
         Matrix res;
@@ -210,7 +194,6 @@ public:
         return res;
     }
 
-    // 3. الضرب (*)
     Matrix multiply(const Matrix& m) {
         if (cols != m.rows) error();
         Matrix res;
@@ -228,14 +211,12 @@ public:
         return res;
     }
 
-    // 8. القسمة (/) = المصفوفة الأولى × معكوس الثانية
     Matrix divide(Matrix m) {
         if (m.rows != m.cols) error();
         Matrix invM = m.inverse();
         return this->multiply(invM);
     }
 
-    // 4. المدور (T)
     Matrix transpose() {
         Matrix res;
         res.rows = cols;
@@ -248,7 +229,6 @@ public:
         return res;
     }
 
-    // 5. الأس (^)
     Matrix power(int x) {
         if (rows != cols || x <= 0) error();
         Matrix res = *this;
@@ -258,7 +238,6 @@ public:
         return res;
     }
 
-    // 6. المحدد (D) باستخدام Gaussian Elimination
     complex<float> determinant() {
         if (rows != cols) error();
         int n = rows;
@@ -271,7 +250,6 @@ public:
 
         complex<float> det(1.0f, 0.0f);
         for (int i = 0; i < n; i++) {
-            // نبحث عن أكبر عنصر في العمود لتجنب القسمة على صفر
             int pivot = i;
             for (int k = i + 1; k < n; k++) {
                 if (abs(temp[k][i]) > abs(temp[pivot][i])) {
@@ -298,7 +276,6 @@ public:
         return det;
     }
 
-    // 7. المعكوس (I) باستخدام Gauss-Jordan Elimination
     Matrix inverse() {
         if (rows != cols) error();
         int n = rows;
@@ -307,7 +284,6 @@ public:
         inv.rows = n;
         inv.cols = n;
 
-        // ننسخ المصفوفة ونبني مصفوفة الوحدة (Identity)
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 mat[i][j] = a[i][j];
@@ -323,7 +299,7 @@ public:
                 }
             }
             if (abs(mat[pivot][i]) < 1e-6f) {
-                error(); // المصفوفة ليس لها معكوس
+                error(); 
             }
             if (pivot != i) {
                 for (int j = 0; j < n; j++) {
@@ -349,7 +325,6 @@ public:
         return inv;
     }
 
-    // 8. القسمة (/) = المصفوفة الأولى × معكوس الثانية
 
 };
 
